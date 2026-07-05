@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ICE CREAM</title>
+    <style>
+        * { box-sizing: border-box; user-select: none; -webkit-user-select: none; margin: 0; padding: 0; }
+        body { background: linear-gradient(135deg, #ffdee9, #b5fffc); font-family: Arial, sans-serif; text-align: center; height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding: 15px; color: #4a4a4a; }
+        h1 { font-size: 24px; color: #ff6b8b; text-shadow: 1px 1px #fff; }
+        .score-box { font-size: 32px; font-weight: bold; color: #ff6b8b; }
+        .click-area { flex: 1; display: flex; justify-content: center; align-items: center; }
+        .icecream { width: 140px; height: 140px; background: radial-gradient(#fff, #ffccd5); border: 4px solid #fff; border-radius: 50%; box-shadow: 0 6px 15px rgba(255,182,193,0.5); display: flex; justify-content: center; align-items: center; font-size: 70px; transition: transform 0.05s; }
+        .icecream:active { transform: scale(0.9); }
+        .shop, .rank { background: rgba(255,255,255,0.7); border: 2px solid #ffccd5; border-radius: 12px; padding: 10px; width: 100%; max-width: 280px; margin: 5px auto; }
+        .item { display: flex; justify-content: space-between; align-items: center; background: #fff; border: 1px solid #ffe4e1; border-radius: 8px; padding: 8px; margin-top: 5px; font-size: 13px; font-weight: bold; }
+        .rank-title { font-size: 12px; color: #ff6b8b; font-weight: bold; text-align: left; }
+        .rank-item { font-size: 13px; text-align: left; padding: 2px 0; color: #555; }
+    </style>
+</head>
+<body>
+
+    <h1>ICE CREAM CLICKER</h1>
+    <div>
+        <div class="score-box" id="sc">0</div>
+        <div style="font-size:12px; color:#666;">CPS: <span id="cps">0</span></div>
+    </div>
+
+    <div class="click-area">
+        <div class="icecream" id="item-btn">🍨</div>
+    </div>
+
+    <div class="shop">
+        <div class="item" id="buy-u1">
+            <div>CHERRY (CPS +0.1)<br><span style="color:#ff6b8b;">COST: <span id="c1">15</span></span></div>
+            <div id="n1">0</div>
+        </div>
+    </div>
+
+    <div class="rank">
+        <div class="rank-title">RANKING (HI-SCORE)</div>
+        <div class="rank-item">🥇 1st: <span id="r1">0</span> scoops</div>
+    </div>
+
+    <script>
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        let score = 0, cps = 0, cost1 = 15, num1 = 0;
+        let hiScore = localStorage.getItem('hi1') || 0;
+
+        function sound(f, d) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+            osc.frequency.setValueAtTime(f, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + d);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(); osc.stop(audioCtx.currentTime + d);
+        }
+
+        function ui() {
+            document.getElementById('sc').innerText = Math.floor(score);
+            document.getElementById('cps').innerText = cps.toFixed(1);
+            document.getElementById('c1').innerText = cost1;
+            document.getElementById('n1').innerText = num1;
+            document.getElementById('r1').innerText = Math.floor(hiScore);
+        }
+
+        document.getElementById('item-btn').addEventListener('touchstart', (e) => {
+            e.preventDefault(); score++; sound(600, 0.05);
+            if(score > hiScore) { hiScore = score; localStorage.setItem('hi1', hiScore); }
+            ui();
+        });
+
+        document.getElementById('buy-u1').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            if (score >= cost1) {
+                score -= cost1; num1++; cps += 0.1;
+                cost1 = Math.floor(cost1 * 1.15); sound(880, 0.08);
+            } else { sound(200, 0.1); }
+            ui();
+        });
+
+        setInterval(() => { score += cps / 10; if(score > hiScore) { hiScore = score; localStorage.setItem('hi1', hiScore); } ui(); }, 100);
+        ui();
+    </script>
+</body>
+</html>
